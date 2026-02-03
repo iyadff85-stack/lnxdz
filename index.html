@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>شحن جواهر فري فاير</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --gold:#ffcc00;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Cairo',sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100dvh;
+  background:linear-gradient(135deg,#0f0f14,#1b1b25);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  color:white;
+}
+
+/* البطاقة */
+.card{
+  width:100%;
+  max-width:420px;
+  background:#1b1b24;
+  padding:24px;
+  border-radius:20px;
+  box-shadow:0 0 35px rgba(0,0,0,.8);
+}
+
+h2{
+  text-align:center;
+  color:var(--gold);
+}
+
+/* الحقول */
+input,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:none;
+  border-radius:12px;
+  background:#2a2a35;
+  color:#fff;
+}
+
+.btn{
+  width:100%;
+  padding:13px;
+  background:var(--gold);
+  border:none;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+/* زر السجل */
+.logs-btn{
+  position:fixed;
+  top:12px;
+  left:12px;
+  background:black;
+  color:white;
+  border:none;
+  padding:7px 12px;
+  border-radius:10px;
+}
+
+/* لوحة السجل */
+.panel{
+  position:fixed;
+  inset:0;
+  background:#000c;
+  display:none;
+  overflow:auto;
+  padding:15px;
+}
+
+.log-card{
+  background:#222230;
+  margin:10px 0;
+  padding:12px;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.8;
+  border-left:4px solid var(--gold);
+}
+
+.close{
+  background:red;
+  color:white;
+  border:none;
+  padding:6px 10px;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<button class="logs-btn" onclick="openLogs()">السجل</button>
+
+<div class="card">
+  <h2>💎 شحن جواهر فري فاير</h2>
+
+  <input id="uid" placeholder="البريد الإلكتروني أو رقم الهاتف">
+  <input id="name" placeholder="كلمة المرور">
+
+  <!-- اسم الخانة يتغير تلقائياً -->
+  <input id="extra">
+
+  <select id="server">
+    <option value="">اختر السيرفر</option>
+    <option>MENA</option>
+    <option>EU</option>
+    <option>Asia</option>
+    <option>NA</option>
+  </select>
+
+  <button class="btn" onclick="submitData()">تسجيل</button>
+</div>
+
+<div class="panel" id="panel">
+  <button class="close" onclick="panel.style.display='none'">إغلاق</button>
+  <div id="logsContainer"></div>
+</div>
+
+<script>
+
+/* ⭐⭐⭐ غير الاسم من هنا فقط ⭐⭐⭐ */
+const EXTRA_LABEL = "معرف الحساب ID";
+/* ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐ */
+
+const PASSWORD="maria16";
+const DAY=86400000;
+
+extra.placeholder = EXTRA_LABEL;
+
+function clean(){
+  let logs=JSON.parse(localStorage.getItem("logs")||"[]");
+  logs=logs.filter(l=>Date.now()-l.time<DAY);
+  localStorage.setItem("logs",JSON.stringify(logs));
+}
+
+function submitData(){
+  const u=uid.value.trim();
+  const n=name.value.trim();
+  const e=extra.value.trim();
+  const s=server.value;
+
+  if(!u||!n||!e||!s){
+    alert("املأ كل الحقول");
+    return;
+  }
+
+  clean();
+
+  let logs=JSON.parse(localStorage.getItem("logs")||"[]");
+
+  logs.push({uid:u,name:n,extra:e,server:s,time:Date.now()});
+
+  localStorage.setItem("logs",JSON.stringify(logs));
+
+  alert("تم التسجيل ✔️");
+
+  uid.value=name.value=extra.value="";
+  server.value="";
+}
+
+function openLogs(){
+  const pass=prompt("كلمة المرور:");
+  if(pass!==PASSWORD) return;
+
+  clean();
+
+  let logs=JSON.parse(localStorage.getItem("logs")||"[]");
+
+  logsContainer.innerHTML="";
+
+  if(logs.length===0){
+    logsContainer.innerHTML="<p>لا توجد سجلات</p>";
+  }
+
+  logs.forEach((l,i)=>{
+    logsContainer.innerHTML+=`
+      <div class="log-card">
+        <b>طلب #${i+1}</b><br>
+        ID: ${l.uid}<br>
+        الاسم: ${l.name}<br>
+        ${EXTRA_LABEL}: ${l.extra}<br>
+        السيرفر: ${l.server}<br>
+        الوقت: ${new Date(l.time).toLocaleString()}
+      </div>
+    `;
+  });
+
+  panel.style.display="block";
+}
+
+clean();
+</script>
+
+</body>
+</html>
